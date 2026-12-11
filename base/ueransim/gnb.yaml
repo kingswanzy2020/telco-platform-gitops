@@ -1,0 +1,80 @@
+# UERANSIM gNB: one simulated cell advertising both slices to the AMF.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ueransim-gnb
+  namespace: open5gs
+  labels:
+    app.kubernetes.io/name: ueransim
+    app.kubernetes.io/component: gnb
+spec:
+  replicas: 1
+  # Recreate, not RollingUpdate: two pods with the same IMSIs (or two gNBs
+  # with the same cell ID) must never run at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ueransim
+      app.kubernetes.io/component: gnb
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ueransim
+        app.kubernetes.io/component: gnb
+    spec:
+      containers:
+        - name: gnb
+          image: docker.io/gradiant/ueransim:3.2.6
+          args: ["gnb"]
+          env:
+            # Service the Operator creates for the AMF's NGAP (SCTP 38412)
+            - name: AMF_HOSTNAME
+              value: open5gs-sample-amf-ngap
+            - name: N2_IFACE
+              value: eth0
+            - name: N3_IFACE
+              value: eth0
+            - name: RADIO_IFACE
+              value: eth0
+          ports:
+            - name: gnb-ue
+              containerPort: 4997
+              protocol: UDP
+            - name: gnb-upf
+              containerPort: 2152
+              protocol: UDP
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/ueransim/gnb.yaml
+              subPath: gnb.yaml
+      volumes:
+        - name: config
+          configMap:
+            name: ueransim-gnb-config
+---
+# Headless Service: UEs resolve the gNB pod IP through it (GNB_HOSTNAME).
+apiVersion: v1
+kind: Service
+metadata:
+  name: ueransim-gnb
+  namespace: open5gs
+  labels:
+    app.kubernetes.io/name: ueransim
+    app.kubernetes.io/component: gnb
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: ueransim
+    app.kubernetes.io/component: gnb
+  ports:
+    - name: gnb-ue
+      port: 4997
+      protocol: UDP
+    - name: gnb-upf
+      port: 2152
+      protocol: UDP

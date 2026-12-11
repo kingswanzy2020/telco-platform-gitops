@@ -1,0 +1,26 @@
+# UERANSIM gNB. ${...} values are filled in by the gradiant/ueransim
+# entrypoint (envsubst) from the pod's eth0 IP and the AMF Service DNS name.
+mcc: '999'
+mnc: '70'
+
+nci: '0x0000000100'  # NR Cell Identity (36-bit)
+idLength: 32         # gNB ID length in bits [22...32]
+tac: 1               # must match spec.configuration.tac in the Open5GS CR
+
+linkIp: ${RADIO_BIND_IP}   # radio link simulation (UE <-> gNB, UDP 4997)
+ngapIp: ${N2_BIND_IP}      # N2 / NGAP to the AMF (SCTP 38412)
+gtpIp: ${N3_BIND_IP}       # N3 / GTP-U to the UPF (UDP 2152)
+
+amfConfigs:
+  - address: ${AMF_IP}
+    port: 38412
+
+# Both slices are advertised in NG Setup. They must match the S-NSSAIs in
+# the Open5GS CR, or the AMF rejects the slice.
+slices:
+  - sst: 1
+    sd: 0x111111
+  - sst: 2
+    sd: 0x222222
+
+ignoreStreamIds: true

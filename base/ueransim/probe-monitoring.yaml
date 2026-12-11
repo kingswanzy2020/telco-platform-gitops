@@ -1,0 +1,33 @@
+# Scrapes the per-slice probe sidecars in the UE pods. A Service +
+# ServiceMonitor (not a PodMonitor) because the observability app sets
+# serviceMonitorSelectorNilUsesHelmValues: false but leaves PodMonitor
+# selection at the chart default.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ue-probes
+  namespace: open5gs
+  labels:
+    app.kubernetes.io/name: ue-probes
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: ueransim
+    app.kubernetes.io/component: ues
+  ports:
+    - name: probe-metrics
+      port: 9101
+      targetPort: probe-metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ue-probes
+  namespace: open5gs
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ue-probes
+  endpoints:
+    - port: probe-metrics
+      interval: 15s

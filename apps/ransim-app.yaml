@@ -1,0 +1,21 @@
+# ArgoCD Application for the simulated RAN (UERANSIM gNB + UEs on two
+# slices), the per-slice probes and the iperf3 target.
+# Sync it after open5gs-cr is Healthy: the gNB looks up the AMF's NGAP
+# Service when it starts.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ransim
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kingswanzy2020/telco-platform-gitops.git
+    targetRevision: HEAD
+    path: overlays/local-ransim
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: open5gs
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

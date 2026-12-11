@@ -5,6 +5,7 @@ resources:
   - ../../base/open5gs-cr
   - ../../base/open5gs-subscribers
   - ../../base/open5gs-operator-metrics
+  - ../../base/slice-dashboards
 labels:
   - pairs:
       environment: local

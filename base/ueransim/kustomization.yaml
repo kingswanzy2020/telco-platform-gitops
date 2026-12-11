@@ -1,0 +1,28 @@
+# Simulated RAN (UERANSIM gNB + UEs on two slices), the per-slice probe and
+# an iperf3 target. Synced by apps/ransim-app.yaml AFTER open5gs-cr is
+# Healthy, because the gNB resolves the AMF's NGAP Service at start-up.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - gnb.yaml
+  - ues-embb.yaml
+  - ues-urllc.yaml
+  - iperf3.yaml
+  - probe-monitoring.yaml
+configMapGenerator:
+  - name: ueransim-gnb-config
+    namespace: open5gs
+    files:
+      - gnb.yaml=config/gnb.yaml
+  - name: ueransim-ue-embb-config
+    namespace: open5gs
+    files:
+      - ue.yaml=config/ue-embb.yaml
+  - name: ueransim-ue-urllc-config
+    namespace: open5gs
+    files:
+      - ue.yaml=config/ue-urllc.yaml
+  - name: ue-probe-script
+    namespace: open5gs
+    files:
+      - probe/ue_probe.py
