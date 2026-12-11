@@ -1,0 +1,15 @@
+# Grafana dashboard as code. kube-prometheus-stack's Grafana sidecar loads
+# any ConfigMap labelled grafana_dashboard: "1"; it lives in the monitoring
+# namespace so it loads even if the sidecar only watches its own namespace.
+# Regenerate the JSON with: python3 scripts/build-dashboard.py > base/slice-dashboards/5g-slices-dashboard.json
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: grafana-dashboard-5g-slices
+    namespace: monitoring
+    files:
+      - 5g-slices-dashboard.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"

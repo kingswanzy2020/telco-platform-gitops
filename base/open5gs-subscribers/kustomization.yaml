@@ -1,5 +1,8 @@
-# Reusable base for the Open5GS Custom Resource
+# Subscribers (SIMs) as Open5GSUser CRs. The Operator writes each one into
+# the MongoDB subscriber DB.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - open5gs-user-sample.yaml
+  # 50 eMBB + 50 URLLC test subscribers for UERANSIM (scripts/gen-subscribers.sh)
+  - slice-subscribers.yaml

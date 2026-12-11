@@ -6,11 +6,15 @@ metadata:
   name: open5gs-sample
   namespace: open5gs
 spec:
-  # Enable Prometheus ServiceMonitors only for AMF, UPF, PCF (set per network
-  # function; there is no top-level spec.serviceMonitor field in the CRD)
+  # Prometheus ServiceMonitors are set per network function (there is no
+  # top-level spec.serviceMonitor field in the CRD).
+  # SMF is added so per-slice PDU session metrics
+  # (fivegs_smffunction_sm_sessionnbr{snssai=...}) reach Prometheus.
   amf:
     serviceMonitor: true
   pcf:
+    serviceMonitor: true
+  smf:
     serviceMonitor: true
   upf:
     serviceMonitor: true
@@ -18,8 +22,13 @@ spec:
     mcc: "999"
     mnc: "70"
     tac: "0001"
+    # Operator 1.0.7 writes this list into the AMF (plmn_support.s_nssai)
+    # and the NSSF (nsi). Both slices share one SMF, one UPF and the
+    # "internet" DNN (10.45.0.0/16): the operator has no per-slice SMF/UPF.
     slices:
+      # eMBB: video / high-throughput UEs
       - sst: "1"
         sd: "0x111111"
+      # URLLC: low-latency UEs
       - sst: "2"
         sd: "0x222222"

@@ -1,0 +1,49 @@
+# iperf3 servers on the data network side of the UPF. UE traffic leaves the
+# UPF through its ogstun NAT, so a UE pinned to uesimtun0 reaches these pods
+# only through the 5G user plane. Two servers so both slices can run at once.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iperf3
+  namespace: open5gs
+  labels:
+    app.kubernetes.io/name: iperf3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: iperf3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: iperf3
+    spec:
+      containers:
+        - name: embb
+          image: docker.io/networkstatic/iperf3:latest
+          args: ["-s", "-p", "5201"]
+          ports:
+            - {name: embb, containerPort: 5201}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+        - name: urllc
+          image: docker.io/networkstatic/iperf3:latest
+          args: ["-s", "-p", "5202"]
+          ports:
+            - {name: urllc, containerPort: 5202}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iperf3
+  namespace: open5gs
+spec:
+  selector:
+    app.kubernetes.io/name: iperf3
+  ports:
+    - {name: embb, port: 5201, targetPort: 5201}
+    - {name: urllc, port: 5202, targetPort: 5202}
